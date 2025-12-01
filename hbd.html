@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kartu Ulang Tahun Pink</title>
+
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at top, #ffccf2, #ff99d9, #ff5fb7);
+  font-family: "Poppins", sans-serif;
+  color: white;
+  text-align: center;
+}
+
+/* Tirai */
+.curtain {
+  position: fixed;
+  top: 0;
+  width: 50%;
+  height: 100vh;
+  background: linear-gradient(#ff6fb1, #ff2d96);
+  z-index: 10;
+  transition: 1.7s ease-in-out;
+}
+#leftCurtain { left: 0; }
+#rightCurtain { right: 0; }
+
+/* Tombol kado */
+#openButton {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  cursor: pointer;
+  animation: pulse 1.8s infinite ease-in-out;
+}
+#openButton img { width: 150px; }
+
+@keyframes pulse {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.09); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Konten */
+#contentWrapper {
+  position: absolute;
+  top: 44%;   /* dinaikkan */
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 380px;
+  display: none;
+  z-index: 5;
+}
+
+/* Foto PERBAIKAN */
+#photo {
+  width: 180px;     /* lebih kecil */
+  height: 180px;
+  object-fit: cover;
+  border-radius: 20px;
+  border: 4px solid #fff;
+  box-shadow: 0 0 15px white;
+  animation: zoomIn 1.3s ease forwards;
+}
+@keyframes zoomIn {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Text PERBAIKAN */
+#message {
+  margin-top: 25px; /* turun agar tidak kena unicorn */
+  font-size: 20px;
+  line-height: 1.45;
+  padding: 0 10px;
+  display: none;
+  animation: fadeText 1s ease forwards;
+}
+@keyframes fadeText {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Canvas Firework */
+canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Balon */
+.floatingB {
+  position: fixed;
+  bottom: -150px;
+  opacity: 0.9;
+  animation: upMove linear forwards;
+  z-index: 3;
+}
+@keyframes upMove {
+  from { transform: translateY(0) rotate(0); }
+  to   { transform: translateY(-140vh) rotate(360deg); }
+}
+
+/* UNICORN PERBAIKAN */
+#unicornJump {
+  position: fixed;
+  bottom: 5px;   /* turun agar tidak menutup teks */
+  left: 50%;
+  width: 110px;  /* diperkecil */
+  transform: translateX(-50%);
+  z-index: 4;
+  animation: jumpUnicorn 1.2s infinite ease-in-out;
+  display: none; /* muncul belakangan */
+}
+@keyframes jumpUnicorn {
+  0%,100% { transform: translateX(-50%) translateY(0); }
+  50%     { transform: translateX(-50%) translateY(-25px); }
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 480px) {
+  #photo { width: 150px; height: 150px; }
+  #message { font-size: 18px; }
+  #unicornJump { width: 95px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="leftCurtain" class="curtain"></div>
+<div id="rightCurtain" class="curtain"></div>
+
+<div id="openButton"><img src="kdo.png"></div>
+
+<div id="contentWrapper">
+  <img id="photo" src="nzwa.jpeg">
+  <div id="message"></div>
+</div>
+
+<canvas id="fireworks"></canvas>
+
+<audio id="hbdSong" src="ult.mp3"></audio>
+
+<script>
+const leftCurtain = document.getElementById("leftCurtain");
+const rightCurtain = document.getElementById("rightCurtain");
+const openButton = document.getElementById("openButton");
+const contentWrapper = document.getElementById("contentWrapper");
+const message = document.getElementById("message");
+const hbdSong = document.getElementById("hbdSong");
+
+/* OPEN ACTION */
+openButton.addEventListener("click", () => {
+  leftCurtain.style.left = "-70%";
+  rightCurtain.style.right = "-70%";
+  openButton.style.display = "none";
+
+  setTimeout(() => {
+    contentWrapper.style.display = "block";
+    startFireworks();
+    spawnLoopBalloons();
+    typeText("<br>seng 20 seng <br>🎀 Selamat Ulang Tahun Nazwa 🎀<br>✨✨✨✨<br>Semoga kamu selalu sehat, bahagia, dan bisa mecapai semua hal yang kamu ingin kan amiin<br>💗💗💗💗💗");
+    tryAutoplay();
+  }, 1500);
+});
+
+/* Musik */
+function tryAutoplay() {
+  hbdSong.play().catch(() => {
+    let btn = document.createElement("button");
+    btn.innerHTML = "Enable Audio 🎵";
+    btn.style.cssText = `
+      position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+      padding: 10px 20px; border-radius: 10px;
+      background: white; color: #ff2d96; font-weight: bold; z-index: 20;
+    `;
+    btn.onclick = () => { hbdSong.play(); btn.remove(); };
+    document.body.appendChild(btn);
+  });
+}
+
+/* Typewriter */
+function typeText(text) {
+  message.style.display = "block";
+  let i = 0;
+  let speed = 50;
+
+  function typing() {
+    if (i < text.length) {
+      message.innerHTML = text.slice(0, i) + "<span style='opacity:0.3'>|</span>";
+      i++;
+      setTimeout(typing, speed);
+    } else {
+      message.innerHTML = text;
+
+      // Unicorn baru muncul setelah teks selesai
+      showUnicorn();
+    }
+  }
+  typing();
+}
+
+/* Unicorn muncul */
+function showUnicorn() {
+  const u = document.createElement("img");
+  u.src = "uc.png";
+  u.id = "unicornJump";
+  u.style.display = "block";
+  document.body.appendChild(u);
+}
+
+/* Balon */
+function spawnBalloon() {
+  const b = document.createElement("img");
+  b.src = "bl.png";
+  b.className = "floatingB";
+  b.style.left = Math.random() * 90 + "%";
+  b.style.width = (50 + Math.random()*40) + "px";
+  b.style.animationDuration = (6 + Math.random()*6) + "s";
+  document.body.appendChild(b);
+  setTimeout(() => b.remove(), 15000);
+}
+function spawnLoopBalloons() {
+  setInterval(spawnBalloon, 1100);
+}
+
+/* Fireworks Engine */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+let fwArray = [];
+
+function resize() {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+}
+resize();
+window.onresize = resize;
+
+function Firework(x, y) {
+  this.particles = [];
+  const count = 25 + Math.random() * 30;
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 5 + 2;
+    this.particles.push({
+      x, y,
+      vx: Math.cos(angle)*speed,
+      vy: Math.sin(angle)*speed,
+      life: 70 + Math.random()*30,
+      size: Math.random()*3 + 1,
+      color: `hsl(${Math.random()*360}, 85%, 65%)`,
+    });
+  }
+}
+
+function spawnFire() {
+  const x = Math.random() * canvas.width;
+  const y = Math.random() * canvas.height * 0.45 + 40;
+  fwArray.push(new Firework(x, y));
+}
+
+function startFireworks() {
+  setInterval(spawnFire, 450);
+  animate();
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  for (let i = fwArray.length-1; i>=0; i--) {
+    const fw = fwArray[i];
+    for (let j = fw.particles.length-1; j>=0; j--) {
+      const p = fw.particles[j];
+      p.vy += 0.05;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life--;
+
+      ctx.globalAlpha = p.life/100;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+      ctx.fill();
+
+      if (p.life <= 0) fw.particles.splice(j,1);
+    }
+    if (fw.particles.length === 0) fwArray.splice(i,1);
+  }
+}
+</script>
+
+</body>
+</html>
